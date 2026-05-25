@@ -22,9 +22,20 @@ jobs:
           cache: maven
 
       - name: Run unit and integration tests (sem E2E)
-        run: mvn test -Dtest="!CalendarE2ETest" -q
+        run: mvn test -Dtest="!CalendarE2ETest" --no-transfer-progress
 
-      - name: Run E2E tests (com Chrome headless)
+      - name: Set up Chrome
         uses: browser-actions/setup-chrome@latest
 
-      - run: mvn test -Dtest="CalendarE2ETest" -q
+      - name: Arrancar a app em background
+        run: |
+          mvn spring-boot:run --no-transfer-progress &
+          echo "A aguardar que a app arranque..."
+          for i in $(seq 1 30); do
+            curl -s http://localhost:8080 > /dev/null && echo "App pronta!" && break
+            echo "Tentativa $i — a aguardar..."
+            sleep 3
+          done
+
+      - name: Run E2E tests
+        run: mvn test -Dtest="CalendarE2ETest" --no-transfer-progress
