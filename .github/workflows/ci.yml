@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+    branches: [ "**" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Run unit and integration tests (sem E2E)
+        run: mvn test -Dtest="!CalendarE2ETest" -q
+
+      - name: Run E2E tests (com Chrome headless)
+        uses: browser-actions/setup-chrome@latest
+
+      - run: mvn test -Dtest="CalendarE2ETest" -q
